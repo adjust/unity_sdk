@@ -14,7 +14,7 @@ namespace AdjustSdk
 #endif
     public class AdjustAndroid
     {
-        private const string sdkPrefix = "unity5.8.3";
+        private const string sdkPrefix = "unity5.9.0";
         private static bool isDeferredDeeplinkOpeningEnabled = true;
         private static AndroidJavaClass ajcAdjust = new AndroidJavaClass("com.adjust.sdk.Adjust");
         private static AndroidJavaObject ajoCurrentActivity = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
@@ -731,6 +731,22 @@ namespace AdjustSdk
         public static void SetExternalDeviceIdInDelay(string externalDeviceId)
         {
             ajcAdjust.CallStatic("setExternalDeviceIdInDelay", externalDeviceId);
+        }
+
+        public static void SetExternalUserId(string externalUserId)
+        {
+            ajcAdjust.CallStatic("setExternalUserId", externalUserId, ajoCurrentActivity);
+        }
+
+        public static void GetExternalUserId(Action<string> onExternalUserIdRead)
+        {
+            ExternalUserIdReadListener onExternalUserIdReadProxy = new ExternalUserIdReadListener(onExternalUserIdRead);
+            ajcAdjust.CallStatic("getExternalUserId", ajoCurrentActivity, onExternalUserIdReadProxy);
+        }
+
+        public static void RemoveExternalUserId()
+        {
+            ajcAdjust.CallStatic("removeExternalUserId", ajoCurrentActivity);
         }
 
         // android specific methods
@@ -1678,6 +1694,35 @@ namespace AdjustSdk
                     catch (Exception)
                     {
                         // third party sharing settings reading failed
+                    }
+                });
+            }
+        }
+
+        private class ExternalUserIdReadListener : AndroidJavaProxy
+        {
+            private Action<string> callback;
+
+            public ExternalUserIdReadListener(Action<string> pCallback)
+                : base("com.adjust.sdk.OnExternalUserIdReadListener")
+            {
+                this.callback = pCallback;
+            }
+
+            // native method:
+            // void onExternalUserIdRead(String externalUserId);
+            public void onExternalUserIdRead(string externalUserId)
+            {
+                if (this.callback == null)
+                {
+                    return;
+                }
+
+                AdjustThreadDispatcher.RunOnMainThread(() =>
+                {
+                    if (callback != null)
+                    {
+                        callback.Invoke(externalUserId);
                     }
                 });
             }

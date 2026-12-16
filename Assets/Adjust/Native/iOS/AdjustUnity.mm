@@ -961,6 +961,26 @@ extern "C"
         }
     }
 
+    void _AdjustSetExternalUserId(const char* externalUserId) {
+        // nil is passed on, so that the native SDK logs why the value was not accepted
+        NSString *strExternalUserId = externalUserId != NULL ? [NSString stringWithUTF8String:externalUserId] : nil;
+        [Adjust setExternalUserId:strExternalUserId];
+    }
+
+    void _AdjustGetExternalUserId(int callbackId, AdjustDelegateExternalUserIdGetter callback) {
+        [Adjust externalUserIdWithCompletionHandler:^(NSString * _Nullable externalUserId) {
+            if (externalUserId != nil) {
+                callback([externalUserId UTF8String], callbackId);
+            } else {
+                callback(NULL, callbackId);
+            }
+        }];
+    }
+
+    void _AdjustRemoveExternalUserId() {
+        [Adjust removeExternalUserId];
+    }
+
     void _AdjustSetTestOptions(const char* overwriteUrl,
                                const char* extraPath,
                                long timerIntervalInMilliseconds,

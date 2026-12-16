@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <dependencies>
     <androidPackages>
-        <androidPackage spec="com.adjust.sdk:adjust-android:5.8.1">
+        <androidPackage spec="com.adjust.sdk:adjust-android:5.9.0">
         </androidPackage>
         <androidPackage spec="com.android.installreferrer:installreferrer:2.2">
         </androidPackage>
     </androidPackages>
     <iosPods>
-        <iosPod name="Adjust" version="5.8.2" minTargetSdk="12.0"/>
+        <iosPod name="Adjust" version="5.9.0" minTargetSdk="12.0"/>
     </iosPods>
-    <remoteSwiftPackage url="https://github.com/adjust/ios_sdk.git" version="5.8.2">
+    <remoteSwiftPackage url="https://github.com/adjust/ios_sdk.git" version="5.9.0">
         <swiftPackage name="AdjustSdk" replacesPod="Adjust"/>
     </remoteSwiftPackage>
 </dependencies>

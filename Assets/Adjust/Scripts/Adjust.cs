@@ -915,6 +915,54 @@ namespace AdjustSdk
 #endif
         }
 
+        public static void SetExternalUserId(string externalUserId)
+        {
+            if (IsEditor())
+            {
+                return;
+            }
+
+#if UNITY_IOS
+            AdjustiOS.SetExternalUserId(externalUserId);
+#elif UNITY_ANDROID
+            AdjustAndroid.SetExternalUserId(externalUserId);
+#else
+            Debug.Log(errorMsgPlatform);
+#endif
+        }
+
+        public static void GetExternalUserId(Action<string> callback)
+        {
+            if (IsEditor())
+            {
+                return;
+            }
+
+#if UNITY_IOS
+            AdjustiOS.GetExternalUserId(callback);
+#elif UNITY_ANDROID
+            AdjustAndroid.GetExternalUserId(callback);
+#else
+            Debug.Log(errorMsgPlatform);
+#endif
+        }
+
+        public static void RemoveExternalUserId()
+        {
+            if (IsEditor())
+            {
+                return;
+            }
+
+#if UNITY_IOS
+            AdjustiOS.RemoveExternalUserId();
+#elif UNITY_ANDROID
+            AdjustAndroid.RemoveExternalUserId();
+#else
+            Debug.Log(errorMsgPlatform);
+#endif
+        }
+
         private static bool IsEditor()
         {
 #if UNITY_EDITOR
