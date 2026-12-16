@@ -30,6 +30,8 @@ namespace AdjustSdk
         private static Dictionary<int, Action<AdjustPurchaseVerificationResult>> appVerifyAndTrackCallbacks;
         private static int nextPurchaseVerificationCallbackId = 0;
         private static int nextVerifyAndTrackCallbackId = 0;
+        private static Dictionary<int, Action<string>> appExternalUserIdGetterCallbacks;
+        private static int nextExternalUserIdGetterCallbackId = 0;
         private static Action<string> appResolvedDeeplinkCallback;
         private static Action<string> appSkanErrorCallback;
 
@@ -293,6 +295,16 @@ namespace AdjustSdk
 
         [DllImport("__Internal")]
         private static extern void _AdjustSetExternalDeviceIdInDelay(string externalDeviceId);
+
+        [DllImport("__Internal")]
+        private static extern void _AdjustSetExternalUserId(string externalUserId);
+
+        private delegate void AdjustDelegateExternalUserIdGetter(string externalUserId, int callbackId);
+        [DllImport("__Internal")]
+        private static extern void _AdjustGetExternalUserId(int callbackId, AdjustDelegateExternalUserIdGetter callback);
+
+        [DllImport("__Internal")]
+        private static extern void _AdjustRemoveExternalUserId();
 
         // public API
         public AdjustiOS() {}
@@ -748,6 +760,30 @@ namespace AdjustSdk
             _AdjustSetExternalDeviceIdInDelay(externalDeviceId);
         }
 
+        public static void SetExternalUserId(string externalUserId)
+        {
+            _AdjustSetExternalUserId(externalUserId);
+        }
+
+        public static void GetExternalUserId(Action<string> callback)
+        {
+            if (appExternalUserIdGetterCallbacks == null)
+            {
+                appExternalUserIdGetterCallbacks = new Dictionary<int, Action<string>>();
+            }
+
+            // external user ID can change between two calls, so each call gets its own value back
+            int callbackId = ++nextExternalUserIdGetterCallbackId;
+            appExternalUserIdGetterCallbacks[callbackId] = callback;
+
+            _AdjustGetExternalUserId(callbackId, ExternalUserIdGetterMonoPInvoke);
+        }
+
+        public static void RemoveExternalUserId()
+        {
+            _AdjustRemoveExternalUserId();
+        }
+
         // used for testing only (don't use this in your app)
         public static void SetTestOptions(Dictionary<string, string> testOptions)
         {
@@ -1156,6 +1192,29 @@ namespace AdjustSdk
                 {
                     appSkanErrorCallback.Invoke(error);
                     appSkanErrorCallback = null;
+                }
+            });
+        }
+
+        [AOT.MonoPInvokeCallback(typeof(AdjustDelegateExternalUserIdGetter))]
+        private static void ExternalUserIdGetterMonoPInvoke(string externalUserId, int callbackId)
+        {
+            if (appExternalUserIdGetterCallbacks == null || !appExternalUserIdGetterCallbacks.ContainsKey(callbackId))
+            {
+                return;
+            }
+
+            AdjustThreadDispatcher.RunOnMainThread(() =>
+            {
+                if (appExternalUserIdGetterCallbacks != null && appExternalUserIdGetterCallbacks.ContainsKey(callbackId))
+                {
+                    Action<string> callback = appExternalUserIdGetterCallbacks[callbackId];
+                    appExternalUserIdGetterCallbacks.Remove(callbackId);
+
+                    if (callback != null)
+                    {
+                        callback.Invoke(externalUserId);
+                    }
                 }
             });
         }

@@ -76,6 +76,9 @@ namespace AdjustSdk.Test
                     case "coppaComplianceInDelay": CoppaComplianceInDelay(); break;
                     case "playStoreKidsComplianceInDelay": PlayStoreKidsComplianceInDelay(); break;
                     case "externalDeviceIdInDelay": ExternalDeviceIdInDelay(); break;
+                    case "setExternalUserId": SetExternalUserId(); break;
+                    case "removeExternalUserId": RemoveExternalUserId(); break;
+                    case "externalUserIdGetter": ExternalUserIdGetter(); break;
                     default: CommandNotFound(_command.ClassName, _command.MethodName); break;
                 }
             }
@@ -1435,6 +1438,41 @@ namespace AdjustSdk.Test
         {
             var externalDeviceId = _command.GetFirstParameterValue("externalDeviceId");
             Adjust.SetExternalDeviceIdInDelay(externalDeviceId);
+        }
+
+        private void SetExternalUserId()
+        {
+            var externalUserId = _command.GetFirstParameterValue("externalUserId");
+            Adjust.SetExternalUserId(externalUserId);
+        }
+
+        private void RemoveExternalUserId()
+        {
+            Adjust.RemoveExternalUserId();
+        }
+
+        private void ExternalUserIdGetter()
+        {
+            var testCallbackId = _command.GetFirstParameterValue("testCallbackId");
+            string localExtraPath = ExtraPath;
+
+            Adjust.GetExternalUserId((externalUserId) =>
+            {
+                if (externalUserId != null)
+                {
+                    _testLibrary.AddInfoToSend("external_user_id", externalUserId);
+                }
+                else
+                {
+#if UNITY_IOS
+                    _testLibrary.AddInfoToSend("external_user_id", "nil");
+#elif UNITY_ANDROID
+                    _testLibrary.AddInfoToSend("external_user_id", "null");
+#endif
+                }
+                _testLibrary.AddInfoToSend("test_callback_id", testCallbackId);
+                _testLibrary.SendInfoToServer(localExtraPath);
+            });
         }
 
         // helper methods

@@ -25,6 +25,7 @@ typedef void (*AdjustDelegateVerifyAndTrackCallback)(const char* verificationRes
 typedef void (*AdjustDelegateResolvedDeeplinkCallback)(const char* deeplink);
 typedef void (*AdjustDelegateSkanErrorCallback)(const char* error);
 typedef void (*AdjustDelegateThirdPartySharingGetter)(const char* thirdPartySharingSettings);
+typedef void (*AdjustDelegateExternalUserIdGetter)(const char* externalUserId, int callbackId);
 
 // app callbacks as subscriptions
 typedef void (*AdjustDelegateAttributionCallback)(const char* attribution);
