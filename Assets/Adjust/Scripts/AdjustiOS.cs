@@ -14,7 +14,7 @@ namespace AdjustSdk
 #endif
     public class AdjustiOS
     {
-        private const string sdkPrefix = "unity5.8.3";
+        private const string sdkPrefix = "unity5.9.0";
 
         // app callbacks as method parameters
         private static List<Action<bool>> appIsEnabledGetterCallbacks;
